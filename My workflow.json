@@ -1,0 +1,554 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        416,
+        144
+      ],
+      "id": "1aa51776-460a-44a2-8481-939e75ab5fab",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://br01-ecs-security.envisionare.com.br/api/2/idp/token",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "client_credentials"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        608,
+        16
+      ],
+      "id": "4eacb95a-1956-4b29-bc20-c952f08c88eb",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "6NjcYoEMuAE9PV8Q",
+          "name": "Unnamed credential 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "295c5f65-fba7-4f1e-83ac-7531400d6b3b",
+              "leftValue": "={{ $json.quantidade }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1760,
+        112
+      ],
+      "id": "87b25c21-7d6c-4000-8d03-239fee1e04f9",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "fromEmail": "matheusaureliobrito@gmail.com",
+        "toEmail": "Matheus Aurelio de Brito <matheus.brito@envisionare.com.br>",
+        "subject": "Alertas de Backup Identificados",
+        "emailFormat": "text",
+        "text": "=Prezados,\n\nIdentificamos {{ $json.quantidade }} backup(s) com alerta, segue abaixo qual(is) são:\n\n{{ $json.mensagem }}\n\nPor favor, verificar o ambiente e resolver os alertas encontrados.\n\nAtenciosamente.\nEnvisionare.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        48
+      ],
+      "id": "bc8711c2-0f81-4e6c-abe2-ab506ce0dcbc",
+      "name": "Send an Email",
+      "webhookId": "431c2323-95df-4299-877e-0949858d28fe",
+      "credentials": {
+        "smtp": {
+          "id": "rWCZgbYC3eVVvoju",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "matheusaureliobrito@gmail.com",
+        "toEmail": "Matheus Aurelio de Brito <matheus.brito@envisionare.com.br>",
+        "subject": "Alertas de Backup Identificados",
+        "emailFormat": "text",
+        "text": "=\nPrezados,\n\nNão foi identificamos nenhum backup com alerta.\n\nAtenciosamente.\nEnvisionare.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        192
+      ],
+      "id": "afc2f3fa-d2bc-46cb-a0c7-175048c700af",
+      "name": "Send an Email1",
+      "webhookId": "431c2323-95df-4299-877e-0949858d28fe",
+      "credentials": {
+        "smtp": {
+          "id": "rWCZgbYC3eVVvoju",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://br02-ecs-security.envisionare.com.br/api/2/idp/token",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "client_credentials"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        592,
+        256
+      ],
+      "id": "908e4417-edcb-4cab-a435-98e096891e38",
+      "name": "HTTP Request2",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "zs9rZAcMHXFo37Du",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://br02-ecs-security.envisionare.com.br/api/alert_manager/v1/alerts",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "category",
+              "value": "backup"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        816,
+        336
+      ],
+      "id": "d62beb5d-3516-450b-97c1-cb957e6e72ee",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "url": "https://br01-ecs-security.envisionare.com.br/api/alert_manager/v1/alerts",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "category",
+              "value": "backup"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        832,
+        32
+      ],
+      "id": "c90e2b02-9f1e-4502-b97f-50dbc1ff2ef7",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1056,
+        -64
+      ],
+      "id": "82544795-b255-40d4-8df5-3f1a38407302",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "url": "https://br01-ecs-security.envisionare.com.br/api/2/tenants?subtree_root_id=087d64da-2a2b-4784-ac0d-097387533c79",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": []
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('HTTP Request').first().json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        848,
+        -144
+      ],
+      "id": "7bd12b13-baca-4379-b94b-b81859a1ca58",
+      "name": "HTTP Request5"
+    },
+    {
+      "parameters": {
+        "url": "https://br02-ecs-security.envisionare.com.br/api/2/tenants?subtree_root_id=d78bc037-1d5e-4a49-9da4-56a9bdc73527",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": []
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('HTTP Request2').first().json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        816,
+        176
+      ],
+      "id": "56f1f060-5b57-41e6-b48f-c97b09e6b5e6",
+      "name": "HTTP Request6"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1056,
+        288
+      ],
+      "id": "d0649287-c0f0-4b09-be16-44a9bb317a97",
+      "name": "Merge"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1424,
+        112
+      ],
+      "id": "6498a0f7-9dc6-4268-8d3b-e8c270c02fc6",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const todos = $input.all();\n\nlet quantidade = 0;\nconst partes = [];\n\nfor (const item of todos) {\n  const q = item.json.quantidade ?? 0;\n  const m = item.json.mensagem ?? '';\n  const origem = item.json.origem ?? 'Data Center desconhecido';\n\n  quantidade += q;\n\n  if (q > 0) {\n    partes.push(`🔴 ${origem} — ${q} alerta(s)\\n\\n${m}`);\n  } else {\n    partes.push(`✅ ${origem} — Nenhum alerta de backup encontrado`);\n  }\n}\n\nreturn [{ json: {\n  quantidade,\n  mensagem: partes.join('\\n\\n══════════════════\\n\\n')\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        112
+      ],
+      "id": "0ffeb890-36d1-4c72-b319-0ce03e84ac70",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Buscamos os dados DIRETAMENTE dos nós de origem para evitar perdas no Merge\nconst alerts = $('HTTP Request4').first().json.items ?? [];\nconst tenants = $('HTTP Request5').first().json.items ?? [];\n\nconst tenantMap = {};\n\n// 2. CONSTRUÇÃO DO DICIONÁRIO DE CLIENTES (TENANT MAP)\ntenants.forEach(t => {\n  // Pega o nome bruto e limpa e-mails/logins entre parênteses (ex: Solis)\n  let nomeBruto = t.name || t.nome || '';\n  let nomeLimpo = nomeBruto.replace(/\\s*\\([^)]*@[^)]*\\)/g, '').replace(/\\s*\\(.*?\\)/g, '').trim();\n\n  // Mapeia por todas as IDs possíveis para garantir o cruzamento\n  if (t.id) tenantMap[t.id] = nomeLimpo;\n  if (t.uuid) tenantMap[t.uuid] = nomeLimpo;\n  if (t.legacy_id) tenantMap[t.legacy_id] = nomeLimpo;\n});\n\n// 3. VERIFICAÇÃO DE ALERTAS VAZIOS\nif (alerts.length === 0) {\n  return [{ json: { quantidade: 0, mensagem: 'Nenhum alerta encontrado', origem: 'Data Center BR01' }}];\n}\n\n// 4. PROCESSAMENTO INDIVIDUAL DE CADA ALERTA\nconst linhas = alerts.map((alert, index) => {\n  const tipo = alert.type ?? 'N/A';\n  const severidade = alert.severity ?? 'N/A';\n  \n  // Identifica o cliente no nosso dicionário\n  const tenantUuid = alert.tenant?.uuid;\n  const tenantId = alert.tenant?.id;\n  const cliente = tenantMap[tenantUuid] ?? tenantMap[tenantId] ?? 'Não identificado';\n\n  // Lógica para detectar se é Microsoft 365\n  const taskType = alert.details?.taskType ?? ''; // Ex: ODBackup, SPBackup\n  const suite = alert.details?.resource?.suite ?? '';\n  const is365 = suite === 'o365' || taskType.includes('ODBackup') || taskType.includes('SPBackup') || taskType.includes('MBBackup');\n\n  let servidor, plano, fonte, causa;\n\n  // --- BUSCA AVANÇADA DA DESCRIÇÃO (A \"CAUSA\" DO ERRO) ---\n  // A API do Acronis esconde o erro em lugares diferentes dependendo do tipo de backup.\n  // Aqui tentamos capturar de todos os lugares prováveis:\n  const erroMensagem = \n    alert.details?.error?.message ?? \n    alert.details?.reason?.context?.[\"~message\"] ?? \n    alert.details?.reason?.context?.message ?? \n    alert.details?.explanation ?? \n    alert.details?.activity?.error?.message ??\n    alert.details?.warningMessage?.context?.cause_str ?? \n    '';\n\n  const efeitoMensagem = alert.details?.warningMessage?.context?.effect_str ?? '';\n  \n  // Une a causa ao efeito (ex: \"Account disabled → Backup failed\")\n  causa = [erroMensagem, efeitoMensagem].filter(Boolean).join(' → ') || 'Detalhes disponíveis apenas no painel';\n\n  // --- DEFINIÇÃO DE SERVIDOR, PLANO E FONTE ---\n  \n  // Caso 1: Computador sem backup há X dias\n  if (tipo === 'NoBackupForXDays') {\n    servidor = alert.details?.resourceName ?? 'N/A';\n    plano    = alert.details?.planName ?? 'N/A';\n    fonte    = is365 ? 'Microsoft 365' : 'Servidor';\n    const dias = alert.details?.daysPassed ?? '?';\n    causa    = `Sem backup há ${dias} dia(s)`;\n\n  // Caso 2: Falha ativa em Microsoft 365 (OneDrive, etc)\n  } else if (is365) {\n    servidor = alert.details?.resource?.name ?? alert.details?.resourceName ?? 'N/A';\n    plano    = alert.details?.activity?.planName ?? alert.details?.planName ?? 'N/A';\n    \n    // Deixa a fonte bonitinha: ODBackup vira \"OneDrive\", SPBackup vira \"SharePoint\"\n    let subFonte = 'Geral';\n    if (taskType.includes('OD')) subFonte = 'OneDrive';\n    else if (taskType.includes('SP')) subFonte = 'SharePoint';\n    else if (taskType.includes('MB')) subFonte = 'Mailbox';\n    \n    fonte = `Microsoft 365 (${subFonte})`;\n\n  // Caso 3: Falha em Servidores Físicos ou Máquinas Virtuais\n  } else {\n    servidor = alert.details?.activity?.resourceName ?? alert.details?.resourceName ?? 'N/A';\n    plano    = alert.details?.activity?.planName ?? alert.details?.planName ?? 'N/A';\n    fonte    = alert.details?.backupSourcesType ?? alert.details?.activity?.backupSourcesType ?? 'Servidor';\n  }\n\n  // Retorna a string formatada para o e-mail\n  return `Alerta ${index + 1}:\n  - Cliente: ${cliente}\n  - Tipo: ${tipo}\n  - Servidor/Recurso: ${servidor}\n  - Plano: ${plano}\n  - Fonte: ${fonte}\n  - Severidade: ${severidade}\n  - Descrição: ${causa}`;\n});\n\n// 5. ENVIO DO RESULTADO PARA O PRÓXIMO NÓ\nreturn [{ json: {\n  quantidade: Number(alerts.length),\n  mensagem: linhas.join('\\n\\n'),\n  origem: 'Data Center BR01' \n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1216,
+        16
+      ],
+      "id": "42568719-5156-4513-8fe8-04143e5f9254",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Defina aqui os nomes exatos dos seus nós para o BR02\nconst alerts = $('HTTP Request3').first().json.items ?? [];\nconst tenants = $('HTTP Request6').first().json.items ?? []; \n\nconst tenantMap = {};\n\n// 2. CONSTRUÇÃO DO DICIONÁRIO E LIMPEZA DE NOMES\ntenants.forEach(t => {\n  let nomeBruto = t.name || t.nome || '';\n  // Remove (email@dominio.com) ou (login)\n  let nomeLimpo = nomeBruto.replace(/\\s*\\([^)]*@[^)]*\\)/g, '').replace(/\\s*\\(.*?\\)/g, '').trim();\n\n  if (t.id) tenantMap[t.id] = nomeLimpo;\n  if (t.uuid) tenantMap[t.uuid] = nomeLimpo;\n  if (t.legacy_id) tenantMap[t.legacy_id] = nomeLimpo;\n});\n\nif (alerts.length === 0) {\n  return [{ json: { quantidade: 0, mensagem: 'Nenhum alerta encontrado', origem: 'Data Center BR02' }}];\n}\n\nconst linhas = alerts.map((alert, index) => {\n  const tipo = alert.type ?? 'N/A';\n  const severidade = alert.severity ?? 'N/A';\n  \n  // Localização do Cliente\n  const tenantUuid = alert.tenant?.uuid;\n  const tenantId = alert.tenant?.id;\n  const cliente = tenantMap[tenantUuid] ?? tenantMap[tenantId] ?? 'Não identificado';\n\n  // Identificação de M365 (via suite ou tipo de tarefa)\n  const taskType = alert.details?.taskType ?? '';\n  const suite = alert.details?.resource?.suite ?? '';\n  const is365 = suite === 'o365' || taskType.includes('ODBackup') || taskType.includes('SPBackup') || taskType.includes('MBBackup');\n\n  let servidor, plano, fonte, causa;\n\n  // --- BUSCA AVANÇADA DA DESCRIÇÃO ---\n  const erroMensagem = \n    alert.details?.error?.message ?? \n    alert.details?.reason?.context?.[\"~message\"] ?? \n    alert.details?.reason?.context?.message ?? \n    alert.details?.explanation ?? \n    alert.details?.activity?.error?.message ??\n    alert.details?.warningMessage?.context?.cause_str ?? \n    '';\n\n  const efeitoMensagem = alert.details?.warningMessage?.context?.effect_str ?? '';\n  causa = [erroMensagem, efeitoMensagem].filter(Boolean).join(' → ') || 'Detalhes disponíveis apenas no painel';\n\n  // --- FORMATAÇÃO DOS CAMPOS ---\n  if (tipo === 'NoBackupForXDays') {\n    servidor = alert.details?.resourceName ?? 'N/A';\n    plano    = alert.details?.planName ?? 'N/A';\n    fonte    = is365 ? 'Microsoft 365' : 'Servidor';\n    const dias = alert.details?.daysPassed ?? '?';\n    causa    = `Sem backup há ${dias} dia(s)`;\n\n  } else if (is365) {\n    servidor = alert.details?.resource?.name ?? alert.details?.resourceName ?? 'N/A';\n    plano    = alert.details?.activity?.planName ?? alert.details?.planName ?? 'N/A';\n    \n    let subFonte = 'Geral';\n    if (taskType.includes('OD')) subFonte = 'OneDrive';\n    else if (taskType.includes('SP')) subFonte = 'SharePoint';\n    else if (taskType.includes('MB')) subFonte = 'Mailbox';\n    \n    fonte = `Microsoft 365 (${subFonte})`;\n\n  } else {\n    servidor = alert.details?.activity?.resourceName ?? alert.details?.resourceName ?? 'N/A';\n    plano    = alert.details?.activity?.planName ?? alert.details?.planName ?? 'N/A';\n    fonte    = alert.details?.backupSourcesType ?? alert.details?.activity?.backupSourcesType ?? 'Servidor';\n  }\n\n  return `Alerta ${index + 1}:\n  - Cliente: ${cliente}\n  - Tipo: ${tipo}\n  - Servidor/Recurso: ${servidor}\n  - Plano: ${plano}\n  - Fonte: ${fonte}\n  - Severidade: ${severidade}\n  - Descrição: ${causa}`;\n});\n\nreturn [{ json: {\n  quantidade: Number(alerts.length),\n  mensagem: linhas.join('\\n\\n'),\n  origem: 'Data Center BR02'\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1216,
+        240
+      ],
+      "id": "a4e0109b-1ff9-4933-b634-f86246c440a2",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send an Email1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request5": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request6": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6b5c6296-d7a0-48bd-9a11-e30716f4aaac",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9c7ff33b1cd9d1e56214f49de0a4ba2a43413927c015153a8086fa0f13620072"
+  },
+  "id": "eu0BERAKwswlAkhU",
+  "tags": []
+}
